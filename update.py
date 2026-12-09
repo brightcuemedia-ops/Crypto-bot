@@ -12,7 +12,7 @@ UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0 
 STABLE = {"usdt", "usdc", "dai", "usde", "fdusd", "tusd", "usds", "pyusd", "usd1", "busd", "usdd", "susds", "usdtb",
           "usdy", "gusd", "frax", "lusd", "usdp", "eurc", "susde", "usdg", "rlusd", "bfusd", "usdf", "usd0"}
 SKIP = re.compile(r"wrapped|staked|bridged|restaked|liquid staking|\bweth\b|\bwbtc\b", re.I)
-HS, BT = (1, 7, 14, 30, 90, 365), (1, 7, 14, 30)
+HS, BT = (1, 5, 7, 14, 30, 90, 365), (1, 5, 7, 14, 30)
 
 
 def get(url, tries=5):
@@ -171,7 +171,8 @@ def analyse(keep, prices, extra):
         r = lambda n: round(100 * (a[-1] / a[-1 - n] - 1), 2) if len(a) > n else None
         res.append({"id": cid, "symbol": c["symbol"].upper(), "name": c["name"], "rank": c.get("market_cap_rank"),
                     "price": fmt(a[-1]), "mcap": c.get("market_cap"), "vol24": c.get("total_volume"),
-                    **{f"ret{k}": r(k) for k in (1, 7, 14, 30, 90, 365)},
+                    **{f"ret{k}": r(k) for k in (1, 5, 7, 14, 30, 90, 365)},
+                    "ago": {str(k): fmt(a[-1 - k]) for k in (1, 5, 7, 14, 30, 90, 365) if len(a) > k},
                     "sma20": fmt(sma(a, 20)), "sma50": fmt(sma(a, 50)), "rsi": round(rsi(a)), "vol": vol, "worst30": worst,
                     "pFall20": p20, "maxdd": dd, "beta": beta, "corr": corr, "risk": level, "trend": label, "score": sc,
                     "why": why, "hi": fmt(max(a)), "lo": fmt(min(a)), "forecast": forecast(a), "acc": accuracy(a),
