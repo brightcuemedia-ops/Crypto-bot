@@ -1,0 +1,34 @@
+name: Update crypto data
+
+on:
+  schedule:
+    - cron: "15 1,13 * * *"   # 6:45am and 6:45pm Sri Lanka time
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: crypto-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python update.py
+        env:
+          COINGECKO_KEY: ${{ secrets.COINGECKO_KEY }}
+      - run: python news.py
+      - name: Save results
+        run: |
+          git config user.name "crypto-bot"
+          git config user.email "crypto-bot@users.noreply.github.com"
+          git add data
+          git commit -m "Update crypto data" || echo "Nothing new"
+          git pull --rebase -X theirs origin main
+          git push
